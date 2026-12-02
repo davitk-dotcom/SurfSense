@@ -16,7 +16,7 @@ Since 2.4.0 web search has no default server ([ADR 0092](../adr/0092-surfsense-i
 
 [WebRouter](https://github.com/Nimbleway/webrouter) is an Apache-2.0 Python library that puts one `search` call in front of many web search APIs. With no key it uses the public keyless tiers several vendors offer, subject to each vendor's limits, and falls back to the next when one is rate-limited or down. No capacity is promised: a search that every tier refuses fails as an unreachable server does today. It runs in the backend's own process; there is no WebRouter server between the user and the vendors.
 
-Disclosure: I'm working with Nimble, which initiated WebRouter. Nimble is first in its current keyless search order.
+Disclosure: The WebRouter open source project is developed by Nimbleway.com. Nimble is first in its current keyless search order.
 
 ## What changes
 
@@ -37,7 +37,7 @@ Disclosure: I'm working with Nimble, which initiated WebRouter. Nimble is first 
 - **Opt-in, and SearXNG first.** The switch is off on a new install and after an upgrade. A named server is always asked; WebRouter answers only when the switch is on and no server is named. Someone who hosts SearXNG never sends a query anywhere new.
 - **A second choice, not a plugin.** Plugins are remote MCP servers ([adding a plugin](../../backend/plugins/registry/README.md)) and serve only Agentic chats. Search also serves Add from the web, and WebRouter has no server to list. It sits next to `searxng.py`, behind the same `Found` rows and the same two errors, so the dialog, its rows and the YouTube filter are unchanged.
 - **One question, every host.** The keyless order is `sdk.nimbleway.com`, `api.tavily.com`, `api.you.com`, `mcp.exa.ai`, `search.parallel.ai` and `api.keenable.ai`. A host is asked only when those before it fail, so a search may reach any of them, and the first search asks about all six in one question, as [ADR 0060](../adr/0060-one-consent-question-per-user-action.md) asks of one action. Each receives what a SearXNG server receives: the query and the user's IP address. Asking about the first alone and failing over silently was ruled out: it would send queries to hosts the user never saw named.
-- **No key is ever used.** WebRouter is built with `use_environment=False`. A key the user set in their shell for another tool, such as `TAVILY_API_KEY`, would otherwise be billed by a search they never tied to it. Every call is free.
+- **No key is ever used.** WebRouter is built with `use_environment=False`. A key the user set in their shell for another tool, such as `TAVILY_API_KEY`, would otherwise be billed by a search they never tied to it. No call is billed to the user.
 - **One page.** For this initial integration, a search through WebRouter returns up to ten results. WebRouter's `search` takes a result count but no page offset, so a search has one page, `more` is false, and Show more does not show. Fetching more by repeating the query with a bigger count would re-send it and is left for later.
 - **Failures keep their two codes.** No vendor reached, a proxy refusing them all, or the call outlasting 30 seconds is `search_unreachable`; vendors that answered without results, such as all rate-limited, is `search_failed`. Each names `WebRouter` where it names a server's host today.
 - **The setting is one column.** `web_search_settings.webrouter`, a boolean, `false` by default, added by a migration. `searxng_url` keeps its meaning.
